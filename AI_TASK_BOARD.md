@@ -1,30 +1,24 @@
 # AI Task Board — Academic Graph Lab
 
-GitHub issues, PRs and commits are the execution evidence.
+GitHub PRs, commits and CI runs are the execution evidence.
 
-## Status meanings
-- Backlog: not approved.
-- Ready: owner-approved scope and acceptance criteria.
-- In Progress: one named contributor owns a task branch.
-- Review: PR submitted for independent review.
-- Changes Requested: defects or evidence gaps remain.
-- Verified: independently checked; owner merge approval still required.
-- Accepted: owner accepted the defined stage gate.
-- Merged: owner-approved PR merged to main.
+| ID | Stage | Task | Status | Evidence / notes |
+|---|---|---|---|---|
+| OPS-001 | Governance | Shared AI control centre | Merged | PR #1 |
+| A-ACCEPT | A | Foundation gate | Accepted | Defined scope only |
+| B-IMPL | B | Parser, validator, evaluator | Merged | PR #2 |
+| C-IMPL | C | Initial 2D Graph Studio | Merged | PR #3 and test repair PR #4 |
+| C-QUALITY | C | Graph readability and trace feedback | Merged | PR #5; PR #6 fixed Compose weight import; main CI run #17 passed |
+| C-MULTI | C | Plot up to four functions in one viewport | In progress | feat/stage-c-multiple-functions; CI/review pending |
 
-## Current board
-| ID | Stage | Task | Owner | Status | Branch / PR | Notes |
-|---|---|---|---|---|---|---|
-| OPS-001 | Governance | Shared AI collaboration control centre | ChatGPT | Merged | chore/ai-team-control-center / PR #1 | Merge commit a35d115 |
-| A-ACCEPT | A | Owner acceptance of Stage A gate | Project owner | Accepted | — | Defined foundation scope only |
-| B-IMPL | B | Parser, AST, validator, evaluator and tests | ChatGPT | Merged | feat/stage-b-expression-engine / PR #2 | Merged |
-| C-IMPL | C | Adaptive sampler, 2D renderer and Graph Studio UI | ChatGPT | Merged | feat/stage-c-2d-graph-studio / PR #3 | Follow-up compilation repair merged in PR #4 |
-| C-QUALITY | C | Improve graph readability, trace feedback and Home module availability | ChatGPT | In Progress | feat/stage-c-graph-quality | CI and review pending |
+## C-MULTI acceptance criteria
+- User can add and remove function rows, with at least one row retained.
+- Maximum four functions; attempts beyond the cap are disabled/no-op.
+- Each expression is parsed and validated independently; one invalid row does not prevent other valid functions from plotting.
+- Curves are distinguishable by stable palette order and share viewport/angle mode.
+- Trace displays sampled y readouts for each function where interpolation is possible.
+- Pan, pinch zoom and reset continue to work.
+- Debug build and unit tests pass on exact PR head.
+- No new dependencies, permissions, persistence schema or unrelated architecture changes.
 
-## Next work
-- Claude: independently review the Stage C quality pass for Compose/API compatibility, coordinate mapping and accessibility/readability.
-- Qwen: challenge graph interaction behaviour and mathematical display edge cases; do not duplicate implementation.
-- ChatGPT: monitor CI, fix concrete findings, maintain evidence and handoff.
-- Project owner: review PR and approve merge only when satisfied.
-
-One implementer per task; no direct commits to main; no stage completion without acceptance evidence and owner approval.
+Claude/Qwen may independently review the PR after it opens. Project owner retains merge authority.
