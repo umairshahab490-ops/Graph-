@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -54,32 +55,44 @@ fun GraphStudioScreen(
         },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            state.functions.forEachIndexed { index, function ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = function.expression,
+                        onValueChange = { vm.setExpression(function.id, it) },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        label = { Text("f${index + 1}(x)") },
+                        placeholder = { Text(if (index == 0) "e.g. sin(x), x^2, 1/x" else "Enter another function") },
+                        isError = function.error != null,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { vm.plot() }),
+                    )
+                    if (state.functions.size > 1) {
+                        TextButton(onClick = { vm.removeFunction(function.id) }) { Text("Remove") }
+                    }
+                }
+                function.error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedTextField(
-                    value = state.expression,
-                    onValueChange = vm::setExpression,
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    label = { Text("f(x)") },
-                    placeholder = { Text("e.g. sin(x), x^2, 1/x") },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { vm.plot() }),
-                )
-                Button(
-                    onClick = vm::plot,
-                    enabled = !state.isPlotting,
-                    modifier = Modifier.padding(top = 4.dp),
-                ) {
-                    Text(if (state.isPlotting) "…" else "Plot")
+                TextButton(onClick = vm::addFunction, enabled = state.functions.size < 4) {
+                    Text(if (state.functions.size < 4) "＋ Add function" else "4 function limit")
+                }
+                Spacer(Modifier.weight(1f))
+                Button(onClick = vm::plot, enabled = !state.isPlotting) {
+                    Text(if (state.isPlotting) "Plotting…" else "Plot")
                 }
             }
 
@@ -98,17 +111,12 @@ fun GraphStudioScreen(
                     label = { Text("Degrees") },
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = vm::clearTrace, enabled = state.traceX != null) {
-                    Text("Clear trace")
-                }
+                TextButton(onClick = vm::clearTrace, enabled = state.traceX != null) { Text("Clear trace") }
             }
 
-            Card(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-            ) {
+            Card(modifier = Modifier.weight(1f).fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                 GraphCanvas(
-                    curve = state.curve,
+                    curves = state.functions.map { it.curve },
                     bounds = state.viewport,
                     traceX = state.traceX,
                     modifier = Modifier
@@ -126,21 +134,16 @@ fun GraphStudioScreen(
                                 val worldY = bounds.yMax - anchorY * (bounds.yMax - bounds.yMin)
                                 val xMin = worldX - anchorX * newWidth - pan.x / width * (bounds.xMax - bounds.xMin)
                                 val yMax = worldY + anchorY * newHeight + pan.y / height * (bounds.yMax - bounds.yMin)
-                                vm.setViewport(
-                                    ViewportBounds(
-                                        xMin,
-                                        xMin + max(1e-6, newWidth),
-                                        yMax - max(1e-6, newHeight),
-                                        yMax,
-                                    ),
-                                )
+                                vm.setViewport(ViewportBounds(
+                                    xMin, xMin + max(1e-6, newWidth),
+                                    yMax - max(1e-6, newHeight), yMax
+                                ))
                             }
                         }
                         .pointerInput(Unit) {
                             detectTapGestures { position ->
                                 val bounds = latestState.viewport
-                                val x = bounds.xMin +
-                                    position.x.toDouble() / size.width.coerceAtLeast(1) *
+                                val x = bounds.xMin + position.x.toDouble() / size.width.coerceAtLeast(1) *
                                     (bounds.xMax - bounds.xMin)
                                 vm.setTrace(x)
                             }
@@ -154,7 +157,7 @@ fun GraphStudioScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "Drag to pan · Pinch to zoom · Tap to inspect a coordinate",
+                "Drag to pan · Pinch to zoom · Tap to inspect all plotted functions",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
