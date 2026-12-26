@@ -1,47 +1,42 @@
 # Academic Graph Lab — Live Project Status
 
-Last checked against GitHub: 2026-12-26. This file is the first status check for every contributor.
+Last checked against GitHub: 2026-12-26.
 
 | Item | Verified state |
 |---|---|
-| Repository | `umairshahab490-ops/Graph-` |
-| Integration branch | `main` |
-| Last inspected main commit | `a35d11578dd5a6bad082b9aa9654eb91e8fbefc3` |
-| Active stage | B — Mathematical Parser |
-| Stage A | Owner accepted for its defined foundation scope; CI verified |
-| Stage B | Initial parser/evaluator implementation prepared on `feat/stage-b-expression-engine`; PR/CI review pending |
-| Current implementation task | B-IMPL |
-| Latest main CI | [Run 51907335939 — success](https://github.com/umairshahab490-ops/Graph-/actions/runs/51907335939) |
+| Repository | umairshahab490-ops/Graph- |
+| Integration branch | main |
+| Last inspected main commit | bd90880166b8760eef6b2e39cb5954fff5e4c1c8 |
+| Active stage | C — 2D Graph Studio |
+| Stage A | Owner accepted for defined foundation scope; CI verified |
+| Stage B | PR #2 merged at bd90880166b8760eef6b2e39cb5954fff5e4c1c8 |
+| Stage C | Initial implementation in progress on feat/stage-c-2d-graph-studio; PR and CI pending |
+| Latest main CI | Run 51908514465 was in progress at last inspection |
 
-## What exists
+## Implemented on Stage C branch (not yet merged)
+- Adaptive bounded sampler and explicit angle-mode input.
+- Branch-separated curve samples for invalid values and suspicious jumps.
+- Axis tick calculation.
+- Compose Canvas graph with grid, axes, curve paths and trace indicator.
+- Graph Studio screen with expression input, plotting, pan, pinch zoom, reset and trace.
+- Unit tests for reciprocal discontinuity, sine sampling, sampling budget and axis ticks.
+- Navigation from Home into the Graph Studio.
 
-Stage A established the Android project skeleton, architecture/engine contracts, core SI quantities and validation, navigation/Home placeholders, documentation, dependency audit and foundation tests.
-
-Stage B branch adds a lexer/parser, typed AST production, semantic validation, bounded numeric evaluation and expression-engine unit tests. It is not yet merged or CI-verified.
-
-This is **not** a finished graphing or physics app. Adaptive graph sampling/rendering, calculus, scientific calculator UI, physics simulations, 3D and learning features remain unimplemented. No device/emulator, thermal or runtime validation is claimed.
+## Known limitations
+This is an initial graphing increment, not the completed Graph Studio. Multiple simultaneous functions, editable graph lists, parameter sliders, robust coordinate readout, sampler edge-case hardening and device interaction/performance validation remain. No device/emulator or thermal validation is claimed. Stage C is not complete until CI, independent review and owner acceptance.
 
 ## Roadmap
-
-A — foundation: implemented; CI verified; owner accepted for defined scope  
-B — mathematical parser: implementation branch prepared; review/CI pending  
-C — 2D Graph Studio: planned  
-D — calculus and analysis: planned  
-E — scientific calculator: planned  
-F — physics mechanics engine: planned  
-G — interactive Physics Lab: planned  
-H — 3D engine: planned, gated by D-005  
-I — Learning Center: planned  
-J — curriculum management: planned, gated by D-007/D-008  
-K — integration: planned  
+A — foundation: owner accepted for defined scope
+B — mathematical parser: PR #2 merged; post-merge CI confirmation pending
+C — 2D Graph Studio: implementation PR pending
+D — calculus and analysis: planned
+E — scientific calculator: planned
+F — physics mechanics engine: planned
+G — interactive Physics Lab: planned
+H — 3D engine: gated on D-005
+I — Learning Center: planned
+J — curriculum management: gated on D-007/D-008
+K — integration: planned
 L — release: planned
 
-`IMPLEMENTATION_ROADMAP.md` remains authoritative for stage definitions and gates.
-
-## Updating status
-
-Only update from inspected repository state and evidence. Record commit, CI, tests and limitations. A passing build alone does not prove scientific correctness or device behaviour. Do not mark a stage complete until its criteria/evidence are satisfied and the owner accepts the gate.
-
-## Contributor start sequence
-
-Read `AI_WORK_PROTOCOL.md`, `AI_TASK_BOARD.md`, `AI_HANDOFF.md`, `MASTER_SPECIFICATION.md`, `IMPLEMENTATION_ROADMAP.md`, then the technical specs relevant to the task. Inspect the latest branch/commit before editing.
+IMPLEMENTATION_ROADMAP.md remains authoritative. A passing build alone does not prove scientific correctness or device behaviour.

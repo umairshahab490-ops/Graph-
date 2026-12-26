@@ -1,55 +1,36 @@
 # AI Handoff — Academic Graph Lab
 
-Update this baton-pass at the end of each task. Verify it against GitHub before relying on it.
+Verify this baton-pass against GitHub before relying on it.
 
 ## Current handoff
-
 - Date: 2026-12-26
-- Task: B-IMPL — Stage B mathematical expression engine
+- Task: C-IMPL — Stage C 2D Graph Studio
 - Contributor: ChatGPT
-- Base `main`: `a35d11578dd5a6bad082b9aa9654eb91e8fbefc3`
-- Branch: `feat/stage-b-expression-engine`
-- State: implementation prepared; pull request and CI evidence pending.
+- Base main: bd90880166b8760eef6b2e39cb5954fff5e4c1c8
+- Branch: feat/stage-c-2d-graph-studio
+- Implementation commit: 798de8d8e4f01a2c6b78698208541c2874424efd
+- State: initial implementation and navigation pushed; PR/CI pending.
 
 ## Verified baseline
+- PR #1 merged at a35d11578dd5a6bad082b9aa9654eb91e8fbefc3.
+- PR #2 Stage B merged at bd90880166b8760eef6b2e39cb5954fff5e4c1c8.
+- Stage A accepted for defined foundation scope only.
+- No new dependencies or Android permissions introduced for Stage C.
 
-- Collaboration centre PR #1 merged at `a35d11578dd5a6bad082b9aa9654eb91e8fbefc3`.
-- Main CI run `51907335939` succeeded.
-- Stage A accepted by owner for its defined foundation scope; no device/emulator, thermal or runtime validation claimed.
-- Stage B contracts in `MATHEMATICS_ENGINE.md` and AST/API interfaces in `ExpressionEngine.kt` were preserved.
-- No new dependencies or Android permissions are introduced.
+## Stage C implementation
+- Adaptive sampler with bounded point/time/depth budgets and branch separation.
+- Explicit AngleMode passed into sampling.
+- Nice axis tick generator and Compose Canvas graph.
+- Graph Studio screen with expression entry, plotting, angle mode, pan, pinch zoom, reset and tap trace.
+- Tests for reciprocal discontinuity, sine sampling, point budget and axis ticks.
 
-## Stage B implementation contents
+## Limitations / evidence not yet available
+- No local Gradle run or device/emulator test is claimed.
+- Multiple functions, parameter sliders, robust coordinate readout and device performance validation remain out of scope for this first increment.
+- Do not mark Stage C complete until CI, independent review and owner acceptance.
 
-- Lexer with source offsets, decimal/scientific notation, common operator glyphs, pi/π and superscript exponents.
-- Pratt parser with right-associative power and explicit unary-minus precedence.
-- Approved implicit multiplication: number-variable and number-parenthesis only.
-- Typed AST, function/arity/variable validator and bounded numeric evaluator.
-- Explicit angle mode; `ln` is natural logarithm and `log` is base 10.
-- Unit tests cover precedence, domains, limits, constants, implicit multiplication and error offsets.
-
-## Required next actions
-
-1. Create/inspect the Stage B PR and wait for CI.
-2. Ask Claude for independent review of the branch; Qwen should inspect rather than duplicate implementation.
+## Exact next actions
+1. Open the Stage C PR and wait for CI.
+2. Ask Claude for independent review and Qwen for a challenge review.
 3. Fix concrete findings and rerun CI.
-4. Do not merge until the project owner approves.
-5. Do not claim Stage B complete until all criteria and evidence are met.
-
-## Limitations
-
-- No local Gradle execution or Android device/emulator test is claimed from this session.
-- Adaptive graph sampling and graph UI are Stage C, not part of this PR.
-- Numerical evaluation is Double-based; it does not provide symbolic algebra or exact proofs.
-
-## Handoff template
-
-- Date/contributor:
-- Task ID:
-- Branch/PR/commit:
-- Files changed:
-- Tests/build evidence:
-- Verified:
-- Not verified/limitations:
-- Remaining issues:
-- Exact next action:
+4. Owner reviews and decides whether to merge.
