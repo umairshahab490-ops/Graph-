@@ -8,8 +8,8 @@ Verify this baton-pass against GitHub before relying on it.
 - Contributor: ChatGPT
 - Base main: bd90880166b8760eef6b2e39cb5954fff5e4c1c8
 - Branch: feat/stage-c-2d-graph-studio
-- Implementation commit: 798de8d8e4f01a2c6b78698208541c2874424efd
-- State: initial implementation and navigation pushed; PR/CI pending.
+- Latest branch head: 1edec24d97c09ded1e45899b989a54a0bae031c7
+- State: PR #3 open; latest head includes debounced sampling and stable gesture handlers; CI run 51909218495 in progress.
 
 ## Verified baseline
 - PR #1 merged at a35d11578dd5a6bad082b9aa9654eb91e8fbefc3.
