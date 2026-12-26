@@ -1,0 +1,41 @@
+# Renaming this file restarts run_number, which would break in-place updates.
+name: Android
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: chmod +x gradlew
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+      - name: Signed APK and release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          BASE_VERSION: ${{ vars.VERSION_NAME }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "Signing secrets missing: run scripts/setup-signing.sh"; exit 1; }
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+          export VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))
+          export VERSION_NAME="${BASE_VERSION:-0.1.0}"
+          ./gradlew assembleRelease --no-daemon
+          APK="AcademicGraphLab-$VERSION_NAME-$VERSION_CODE.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          gh release create "build-$VERSION_CODE" "$APK" --target "$GITHUB_SHA" --title "$VERSION_NAME ($VERSION_CODE)" --notes "Signed build"
