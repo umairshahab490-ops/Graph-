@@ -25,13 +25,15 @@ AST nodes: `NumberLiteral`, `Variable`, `Unary`, `Binary`, `FunctionCall` — ty
 
 Every result is one of: `Exact` (proven form), `Numerical` (value + method + precision), `Estimated` (value + method + tolerance), `Undefined` (out of domain), `Unresolved` (engine cannot establish a result). Never present approximate/unresolved as exact. Use operation-specific tolerances, not one universal epsilon.
 
-## Grammar decisions for Stage B (to ratify with tests)
+## Stage B grammar decisions (ratified 2026-12-26)
 
-- Precedence: parentheses > function call > power (right-assoc) > unary minus > `*` `/` > `+` `-`. **Unary minus vs exponentiation must be pinned by golden tests** (`-x^2` = `-(x^2)`).
-- Implicit multiplication (`2x`, `2(x+1)`): proposed **supported** for number–identifier and number–parenthesis; must be explicit in the grammar and tested.
-- Angle mode is an explicit evaluator input (`AngleMode`), never a hidden global.
-- Supported functions v1.0: `sin cos tan asin acos atan sinh cosh tanh exp ln log sqrt abs floor ceil` (arity checked; domains enforced).
-- `1/(x−2)` at `x=2` → `Undefined`, never a number.
+- Precedence: addition/subtraction < multiplication/division < unary sign < power.
+- Power is right-associative. `-x^2` means `-(x^2)`; `2^-2` is valid.
+- Implicit multiplication supports number-variable and number-parenthesis only: `2x`, `2(x+1)`.
+- `pi`/`π` and `e` are constants. Scientific notation is supported.
+- Angle mode is an explicit evaluator input, never a hidden global. A degree sign can annotate a numeric literal; the explicit mode controls trig evaluation.
+- Supported functions v1.0: `sin cos tan asin acos atan sinh cosh tanh exp ln log sqrt abs floor ceil`, each with one argument. `ln` is natural log; `log` is base 10.
+- Real-domain violations, zero division and real-valued tangent poles return `Undefined`; missing bindings and resource exhaustion do not fabricate values.
 
 ## Safety limits (`core/validation/ExpressionLimits`)
 
