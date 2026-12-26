@@ -5,18 +5,20 @@ class DimensionMismatchException(message: String) : IllegalArgumentException(mes
 /**
  * A numeric value with a physical dimension, stored in SI internally.
  *
- * Rules enforced here (blueprint §7):
- * - addition/subtraction require identical dimensions (5 m + 3 s is rejected);
- * - multiplication/division combine dimensions by dimensional algebra;
- * - internal precision is preserved; rounding happens only for display.
- *
- * This is foundational infrastructure shared by all engines. It is not a physics
- * model and contains no model-specific logic.
+ * Addition/subtraction require identical dimensions; multiplication/division
+ * combine dimensions by dimensional algebra. Values must remain finite at every
+ * input, arithmetic and conversion boundary.
  */
 class Quantity private constructor(
     val siValue: Double,
     val dimension: Dimension,
 ) {
+    init {
+        if (!siValue.isFinite()) {
+            throw ArithmeticException("Quantity result must be finite, was $siValue")
+        }
+    }
+
     operator fun plus(other: Quantity): Quantity {
         requireSameDimension(other, "add")
         return Quantity(siValue + other.siValue, dimension)
@@ -30,12 +32,19 @@ class Quantity private constructor(
     operator fun times(other: Quantity): Quantity =
         Quantity(siValue * other.siValue, dimension * other.dimension)
 
-    operator fun div(other: Quantity): Quantity =
-        Quantity(siValue / other.siValue, dimension / other.dimension)
+    operator fun div(other: Quantity): Quantity {
+        if (other.siValue == 0.0) {
+            throw ArithmeticException("Cannot divide a quantity by zero")
+        }
+        return Quantity(siValue / other.siValue, dimension / other.dimension)
+    }
 
     operator fun unaryMinus(): Quantity = Quantity(-siValue, dimension)
 
-    fun scaled(factor: Double): Quantity = Quantity(siValue * factor, dimension)
+    fun scaled(factor: Double): Quantity {
+        require(factor.isFinite()) { "Scale factor must be finite, was $factor" }
+        return Quantity(siValue * factor, dimension)
+    }
 
     /** Convert to a display unit of the same dimension. Output boundary only. */
     fun valueIn(unit: SiUnit): Double {
@@ -44,7 +53,11 @@ class Quantity private constructor(
                 "Cannot express dimension $dimension in unit '${unit.symbol}' (${unit.dimension})"
             )
         }
-        return siValue / unit.toSiFactor
+        val result = siValue / unit.toSiFactor
+        if (!result.isFinite()) {
+            throw ArithmeticException("Unit conversion produced a non-finite result")
+        }
+        return result
     }
 
     private fun requireSameDimension(other: Quantity, operation: String) {
@@ -66,6 +79,9 @@ class Quantity private constructor(
         /** Input boundary: attach a unit and convert to the SI representation. */
         fun of(value: Double, unit: SiUnit): Quantity {
             require(value.isFinite()) { "Quantity value must be finite, was $value" }
+            require(unit.toSiFactor.isFinite() && unit.toSiFactor > 0.0) {
+                "Unit conversion factor must be finite and positive"
+            }
             return Quantity(value * unit.toSiFactor, unit.dimension)
         }
 

@@ -65,9 +65,9 @@ class QuantityTest {
 
     @Test
     fun `kinetic energy has energy dimension`() {
-        val m = Quantity.of(2.0, SiUnit.KILOGRAM)
-        val v = Quantity.of(3.0, SiUnit.METER_PER_SECOND)
-        val energy = (m * v * v).scaled(0.5)
+        val mass = Quantity.of(2.0, SiUnit.KILOGRAM)
+        val speed = Quantity.of(3.0, SiUnit.METER_PER_SECOND)
+        val energy = (mass * speed * speed).scaled(0.5)
         assertEquals(Dimension.ENERGY, energy.dimension)
         assertEquals(9.0, energy.valueIn(SiUnit.JOULE), 0.0)
     }
@@ -80,12 +80,60 @@ class QuantityTest {
     }
 
     @Test
-    fun `non-finite values are rejected at the input boundary`() {
+    fun `NaN and infinity are rejected at input boundaries`() {
         assertThrows(IllegalArgumentException::class.java) {
             Quantity.of(Double.NaN, SiUnit.METER)
         }
         assertThrows(IllegalArgumentException::class.java) {
             Quantity.of(Double.POSITIVE_INFINITY, SiUnit.SECOND)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            Quantity.si(Double.NEGATIVE_INFINITY, Dimension.LENGTH)
+        }
+    }
+
+    @Test
+    fun `division by positive and negative zero is rejected`() {
+        val numerator = Quantity.of(1.0, SiUnit.METER)
+        for (zero in listOf(0.0, -0.0)) {
+            assertThrows(ArithmeticException::class.java) {
+                numerator / Quantity.si(zero, Dimension.DIMENSIONLESS)
+            }
+        }
+    }
+
+    @Test
+    fun `arithmetic overflow is rejected`() {
+        val huge = Quantity.si(Double.MAX_VALUE, Dimension.LENGTH)
+        val two = Quantity.si(2.0, Dimension.DIMENSIONLESS)
+        assertThrows(ArithmeticException::class.java) { huge * two }
+        assertThrows(ArithmeticException::class.java) {
+            huge + Quantity.si(Double.MAX_VALUE, Dimension.LENGTH)
+        }
+        assertThrows(ArithmeticException::class.java) {
+            huge.scaled(2.0)
+        }
+    }
+
+    @Test
+    fun `non-finite scaling factors are rejected`() {
+        val quantity = Quantity.of(2.0, SiUnit.METER)
+        assertThrows(IllegalArgumentException::class.java) { quantity.scaled(Double.NaN) }
+        assertThrows(IllegalArgumentException::class.java) { quantity.scaled(Double.POSITIVE_INFINITY) }
+    }
+
+    @Test
+    fun `unit input conversion overflow is rejected`() {
+        assertThrows(ArithmeticException::class.java) {
+            Quantity.of(Double.MAX_VALUE, SiUnit.KILOMETER)
+        }
+    }
+
+    @Test
+    fun `unit output conversion overflow is rejected`() {
+        val huge = Quantity.si(Double.MAX_VALUE, Dimension.LENGTH)
+        assertThrows(ArithmeticException::class.java) {
+            huge.valueIn(SiUnit.MILLIMETER)
         }
     }
 }

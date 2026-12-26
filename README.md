@@ -14,16 +14,19 @@ Read these before making changes (blueprint governance rules):
 
 Verified baseline (D-001): **JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, compile/target SDK 35, minSdk 24.**
 
-```bash
-# one-time: regenerate the wrapper jar (binary not committed via the Stage A push tooling, D-009)
-gradle wrapper --gradle-version 8.9
+The Gradle wrapper JAR is committed alongside the wrapper scripts and properties. No wrapper regeneration step is required.
 
+```bash
 ./gradlew assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest      # foundation golden cases
 ./gradlew connectedDebugAndroidTest   # UI tests — requires a device/emulator
 ```
 
-Android Studio: open the project root; use JDK 17 (embedded JBR works).
+## Continuous integration and releases
+
+Every push to `main`, pull request, or manual workflow run executes unit tests and a debug APK build. The debug APK is uploaded as a downloadable Actions artifact.
+
+Signed releases are deliberately separate and run only when a version tag matching `v*` is pushed (for example, `v0.1.1`). Configure the four Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` before publishing a release. Ordinary CI never requires release-signing secrets.
 
 ## Hard rules (short form)
 

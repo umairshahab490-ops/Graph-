@@ -25,10 +25,22 @@ Significant technology decisions, open questions, evidence and approvals. A pend
 - **Why:** dependency policy — no dependency without a clear feature need.
 - **Status:** approved.
 
-### D-009 — Gradle wrapper jar not committed (Stage A, 2026-12-26)
-- **Chosen:** commit `gradle/wrapper/gradle-wrapper.properties` + `gradlew` scripts; the binary `gradle-wrapper.jar` is generated locally via `gradle wrapper --gradle-version 8.9` (the GitHub push tooling used for this commit accepts text files only).
-- **Why:** keep the repo honest and buildable; document the one-time regeneration instead of committing an unverifiable binary.
-- **Status:** approved; regenerate the jar in the first commit made from a full git client.
+### D-009 — Gradle wrapper JAR committed
+- **Chosen:** commit `gradle/wrapper/gradle-wrapper.jar`, `gradlew`, `gradlew.bat`, and wrapper properties together.
+- **Why:** the wrapper must be reproducible from a clean checkout; README and report must describe the actual repository state.
+- **Status:** supersedes the earlier text-only-wrapper decision.
+
+### D-012 — Release signing and versioning
+- One permanent release key, held in GitHub Actions secrets and an offline backup, never committed.
+- Signed release workflow runs only on version tags matching `v*`; ordinary CI never requires signing secrets.
+- versionCode is supplied from the tag workflow run number; versionName is the version tag.
+- **Status:** approved release workflow policy; validate app Gradle signing configuration before the first release.
+
+### D-013 — Least-privilege CI permissions
+- Default workflow permissions are `contents: read`.
+- Checkout credentials are not persisted in the ordinary build job.
+- Only the tag-triggered signed-release job receives `contents: write`, scoped to release publication.
+- **Status:** applied in `.github/workflows/android.yml`.
 
 ## Open (decision gates)
 
@@ -38,14 +50,9 @@ Significant technology decisions, open questions, evidence and approvals. A pend
 | D-006 | Symbolic algebra library | Correctness, coverage, license, maintenance, integration cost; avoid large libs until evaluated | Before advanced symbolic work |
 | D-007 | Curriculum pack format | Versioning, offline delivery, localization, provenance, updates | Before Stage J |
 | D-008 | Content licensing | Permission to reproduce textbooks, questions, diagrams, exam material | Before content distribution |
-| D-010 | Device performance baseline | Representative low/mid/high-tier phones; sustained workload tests (5/10/20 min) | Stage A onward — **not possible in this headless environment; requires real devices** |
+| D-010 | Device performance baseline | Representative low/mid/high-tier phones; sustained workload tests (5/10/20 min) | Stage A onward — requires real devices |
 | D-011 | AI assistant in v1.0 | Privacy, offline expectations, reliability, cost, user value | Before v1.0 scope freeze |
 
 ## Approvals
 
-- 2026-12-26: user approved Stage A-only scope (blueprint-strict) and target repository `umairshahab490-ops/Graph-` (branch + PR workflow).
-
-## D-012 - Release signing and versioning
-- One permanent release key, held in GitHub Actions secrets and an offline backup, never committed.
-- versionCode = workflow run number + 1; versionName from the VERSION_NAME repository variable.
-- Supersedes D-009: gradle-wrapper.jar is now committed.
+- 2026-12-26: user approved Stage A-only scope and target repository `umairshahab490-ops/Graph-`.
