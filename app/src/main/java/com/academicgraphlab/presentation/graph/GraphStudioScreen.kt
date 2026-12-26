@@ -1,36 +1,164 @@
 package com.academicgraphlab.presentation.graph
+
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.academicgraphlab.core.units.AngleMode
 import com.academicgraphlab.domain.mathematics.ViewportBounds
 import kotlin.math.max
+
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun GraphStudioScreen(onBack:()->Unit,vm:GraphStudioViewModel=viewModel()){
- val s by vm.state.collectAsState()
- val latest by rememberUpdatedState(s)
- Scaffold(topBar={TopAppBar(title={Text("2D Graph Studio")},navigationIcon={TextButton(onClick=onBack){Text("Back")}},actions={TextButton(onClick=vm::resetViewport){Text("Reset")}})}){pad->
-  Column(Modifier.fillMaxSize().padding(pad).padding(12.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
-   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedTextField(s.expression,vm::setExpression,Modifier.weight(1f),singleLine=true,label={Text("f(x)")});Button(onClick=vm::plot,enabled=!s.isPlotting){Text("Plot")}}
-   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(s.angleMode==AngleMode.RADIANS,{vm.setAngleMode(AngleMode.RADIANS)},label={Text("Radians")});FilterChip(s.angleMode==AngleMode.DEGREES,{vm.setAngleMode(AngleMode.DEGREES)},label={Text("Degrees")})}
-   Card(Modifier.weight(1f).fillMaxWidth(),shape=RoundedCornerShape(12.dp)){
-    GraphCanvas(s.curve,s.viewport,s.traceX,Modifier.pointerInput(Unit){detectTransformGestures{c,pan,zoom,_->
-     val b=latest.viewport;val w=size.width.coerceAtLeast(1).toDouble();val h=size.height.coerceAtLeast(1).toDouble();val z=zoom.coerceIn(.5f,2f).toDouble()
-     val xr=(b.xMax-b.xMin)/z;val yr=(b.yMax-b.yMin)/z;val fx=(c.x/w).coerceIn(0.0,1.0);val fy=(c.y/h).coerceIn(0.0,1.0)
-     val cx=b.xMin+fx*(b.xMax-b.xMin);val cy=b.yMax-fy*(b.yMax-b.yMin)
-     val x0=cx-fx*xr-pan.x/w*(b.xMax-b.xMin);val y1=cy+fy*yr+pan.y/h*(b.yMax-b.yMin)
-     vm.setViewport(ViewportBounds(x0,x0+max(1e-6,xr),y1-max(1e-6,yr),y1))
-    }}.pointerInput(Unit){detectTapGestures{p->val b=latest.viewport;vm.setTrace(b.xMin+p.x.toDouble()/size.width.coerceAtLeast(1)*(b.xMax-b.xMin))}})
-   }
-   Text(s.message,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-   Text("Drag to pan · Pinch to zoom · Tap to trace",style=MaterialTheme.typography.labelSmall)
-  }
- }
+@Composable
+fun GraphStudioScreen(
+    onBack: () -> Unit,
+    vm: GraphStudioViewModel = viewModel(),
+) {
+    val state by vm.state.collectAsState()
+    val latestState by rememberUpdatedState(state)
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("2D Graph Studio") },
+                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                actions = { TextButton(onClick = vm::resetViewport) { Text("Reset") } },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedTextField(
+                    value = state.expression,
+                    onValueChange = vm::setExpression,
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    label = { Text("f(x)") },
+                    placeholder = { Text("e.g. sin(x), x^2, 1/x") },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { vm.plot() }),
+                )
+                Button(
+                    onClick = vm::plot,
+                    enabled = !state.isPlotting,
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    Text(if (state.isPlotting) "…" else "Plot")
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = state.angleMode == AngleMode.RADIANS,
+                    onClick = { vm.setAngleMode(AngleMode.RADIANS) },
+                    label = { Text("Radians") },
+                )
+                FilterChip(
+                    selected = state.angleMode == AngleMode.DEGREES,
+                    onClick = { vm.setAngleMode(AngleMode.DEGREES) },
+                    label = { Text("Degrees") },
+                )
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = vm::clearTrace, enabled = state.traceX != null) {
+                    Text("Clear trace")
+                }
+            }
+
+            Card(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                GraphCanvas(
+                    curve = state.curve,
+                    bounds = state.viewport,
+                    traceX = state.traceX,
+                    modifier = Modifier
+                        .pointerInput(Unit) {
+                            detectTransformGestures { centroid, pan, zoom, _ ->
+                                val bounds = latestState.viewport
+                                val width = size.width.coerceAtLeast(1).toDouble()
+                                val height = size.height.coerceAtLeast(1).toDouble()
+                                val safeZoom = zoom.coerceIn(0.5f, 2f).toDouble()
+                                val newWidth = (bounds.xMax - bounds.xMin) / safeZoom
+                                val newHeight = (bounds.yMax - bounds.yMin) / safeZoom
+                                val anchorX = (centroid.x / width).coerceIn(0.0, 1.0)
+                                val anchorY = (centroid.y / height).coerceIn(0.0, 1.0)
+                                val worldX = bounds.xMin + anchorX * (bounds.xMax - bounds.xMin)
+                                val worldY = bounds.yMax - anchorY * (bounds.yMax - bounds.yMin)
+                                val xMin = worldX - anchorX * newWidth - pan.x / width * (bounds.xMax - bounds.xMin)
+                                val yMax = worldY + anchorY * newHeight + pan.y / height * (bounds.yMax - bounds.yMin)
+                                vm.setViewport(
+                                    ViewportBounds(
+                                        xMin,
+                                        xMin + max(1e-6, newWidth),
+                                        yMax - max(1e-6, newHeight),
+                                        yMax,
+                                    ),
+                                )
+                            }
+                        }
+                        .pointerInput(Unit) {
+                            detectTapGestures { position ->
+                                val bounds = latestState.viewport
+                                val x = bounds.xMin +
+                                    position.x.toDouble() / size.width.coerceAtLeast(1) *
+                                    (bounds.xMax - bounds.xMin)
+                                vm.setTrace(x)
+                            }
+                        },
+                )
+            }
+
+            Text(
+                text = state.traceReadout ?: state.message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "Drag to pan · Pinch to zoom · Tap to inspect a coordinate",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
