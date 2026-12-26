@@ -1,38 +1,32 @@
 # AI Handoff — Academic Graph Lab
 
-Verify this baton-pass against GitHub before relying on it.
+Verify all state against GitHub before relying on this handoff.
 
-## Current handoff
-- Date: 2026-12-26
-- Task: C-QUALITY — Stage C graph usability and visual quality pass
-- Contributor: ChatGPT
-- Base main: 9d5efcf1a7ad387936f87bc149ae473cd6d00caa
-- Branch: feat/stage-c-graph-quality
-- State: implementation pushed; PR and CI pending.
+## Current task
+- Task: C-MULTI — multi-function plotting
+- Branch: feat/stage-c-multiple-functions
+- Base: main
+- State: implementation pushed; PR/CI pending.
+- Implementer: ChatGPT
 
-## Verified baseline
-- PR #1 governance control centre merged.
-- PR #2 Stage B expression engine merged.
-- PR #3 Stage C graphing implementation merged.
-- PR #4 fixes Stage C sampler test compilation and merged.
-- PR #4 PR CI run 51909844428 passed; main push CI run 51910124778 passed.
-- Stage A accepted for defined foundation scope only.
+## Changes
+- GraphUiState now stores up to four FunctionInput entries.
+- Each nonblank expression is parsed, validated and sampled independently.
+- One invalid expression retains its own error while other valid functions can render.
+- GraphCanvas renders multiple sampled curves using a four-colour palette.
+- Add/remove controls, per-expression labels and errors added to Graph Studio.
+- Trace readout attempts interpolation for each function at the selected x.
+- Existing shared viewport, angle mode, pan, pinch zoom and reset retained.
+- Invalid direct import of Compose weight was deliberately omitted; weight remains resolved through RowScope/ColumnScope.
 
-## Quality pass changes
-- Graph canvas uses readable dp-scaled axis labels, higher-contrast grid/axes and a clearer curve colour.
-- Trace interaction now shows an interpolated x/y readout where a valid sampled segment exists, with an explicit undefined message otherwise.
-- Added a trace-clearing action and clearer expression placeholder / keyboard Done action.
-- Home screen identifies only Graph Studio as available and marks future modules as coming later.
-- Plot results are discarded if the expression, viewport or angle mode changed while sampling was running.
+## Validation boundaries
+- CI is pending on the exact PR head.
+- No local Gradle or physical device test is claimed.
+- No accessibility, thermal, frame-rate or touch-gesture QA is claimed.
+- Four separate curves each use the sampler's own bounded sampling budget; worst-case aggregate cost must be observed in profiling before increasing the cap.
 
-## Validation limits
-- No local Gradle run or device/emulator test is claimed.
-- CI must pass on the exact PR head.
-- No claim of device-level gesture validation, accessibility audit, frame-rate or thermal validation.
-- Multiple function lists, sliders, symbolic analysis and persistence remain out of scope.
-
-## Exact next actions
-1. Open the quality-pass PR and wait for CI.
-2. Request independent review from Claude and Qwen if available.
-3. Fix confirmed findings and rerun CI.
-4. Project owner reviews and decides whether to merge.
+## Next
+1. Open PR and inspect exact diff.
+2. Wait for debug build and unit tests on exact head.
+3. Fix any compiler/test failures on this feature branch.
+4. Obtain independent review and owner approval before merge.

@@ -54,32 +54,44 @@ fun GraphStudioScreen(
         },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            state.functions.forEachIndexed { index, function ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = function.expression,
+                        onValueChange = { vm.setExpression(function.id, it) },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        label = { Text("f${index + 1}(x)") },
+                        placeholder = { Text(if (index == 0) "e.g. sin(x), x^2, 1/x" else "Enter another function") },
+                        isError = function.error != null,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { vm.plot() }),
+                    )
+                    if (state.functions.size > 1) {
+                        TextButton(onClick = { vm.removeFunction(function.id) }) { Text("Remove") }
+                    }
+                }
+                function.error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedTextField(
-                    value = state.expression,
-                    onValueChange = vm::setExpression,
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    label = { Text("f(x)") },
-                    placeholder = { Text("e.g. sin(x), x^2, 1/x") },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { vm.plot() }),
-                )
-                Button(
-                    onClick = vm::plot,
-                    enabled = !state.isPlotting,
-                    modifier = Modifier.padding(top = 4.dp),
-                ) {
-                    Text(if (state.isPlotting) "…" else "Plot")
+                TextButton(onClick = vm::addFunction, enabled = state.functions.size < 4) {
+                    Text(if (state.functions.size < 4) "＋ Add function" else "4 function limit")
+                }
+                Spacer(Modifier.weight(1f))
+                Button(onClick = vm::plot, enabled = !state.isPlotting) {
+                    Text(if (state.isPlotting) "Plotting…" else "Plot")
                 }
             }
 
@@ -98,51 +110,50 @@ fun GraphStudioScreen(
                     label = { Text("Degrees") },
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = vm::clearTrace, enabled = state.traceX != null) {
-                    Text("Clear trace")
-                }
+                TextButton(onClick = vm::clearTrace, enabled = state.traceX != null) { Text("Clear trace") }
             }
 
-            Card(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-            ) {
+            Card(modifier = Modifier.weight(1f).fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                 GraphCanvas(
-                    curve = state.curve,
+                    curves = state.functions.map { it.curve },
                     bounds = state.viewport,
                     traceX = state.traceX,
                     modifier = Modifier
                         .pointerInput(Unit) {
                             detectTransformGestures { centroid, pan, zoom, _ ->
                                 val bounds = latestState.viewport
-                                val width = size.width.coerceAtLeast(1).toDouble()
-                                val height = size.height.coerceAtLeast(1).toDouble()
+                                val left = 58.dp.toPx()
+                                val right = 16.dp.toPx()
+                                val top = 18.dp.toPx()
+                                val bottom = 38.dp.toPx()
+                                val plotWidth = (size.width - left - right).coerceAtLeast(1f).toDouble()
+                                val plotHeight = (size.height - top - bottom).coerceAtLeast(1f).toDouble()
                                 val safeZoom = zoom.coerceIn(0.5f, 2f).toDouble()
                                 val newWidth = (bounds.xMax - bounds.xMin) / safeZoom
                                 val newHeight = (bounds.yMax - bounds.yMin) / safeZoom
-                                val anchorX = (centroid.x / width).coerceIn(0.0, 1.0)
-                                val anchorY = (centroid.y / height).coerceIn(0.0, 1.0)
+                                val anchorX = ((centroid.x - left) / plotWidth).coerceIn(0.0, 1.0)
+                                val anchorY = ((centroid.y - top) / plotHeight).coerceIn(0.0, 1.0)
                                 val worldX = bounds.xMin + anchorX * (bounds.xMax - bounds.xMin)
                                 val worldY = bounds.yMax - anchorY * (bounds.yMax - bounds.yMin)
-                                val xMin = worldX - anchorX * newWidth - pan.x / width * (bounds.xMax - bounds.xMin)
-                                val yMax = worldY + anchorY * newHeight + pan.y / height * (bounds.yMax - bounds.yMin)
-                                vm.setViewport(
-                                    ViewportBounds(
-                                        xMin,
-                                        xMin + max(1e-6, newWidth),
-                                        yMax - max(1e-6, newHeight),
-                                        yMax,
-                                    ),
-                                )
+                                val xMin = worldX - anchorX * newWidth - pan.x / plotWidth * (bounds.xMax - bounds.xMin)
+                                val yMax = worldY + anchorY * newHeight + pan.y / plotHeight * (bounds.yMax - bounds.yMin)
+                                vm.setViewport(ViewportBounds(
+                                    xMin, xMin + max(1e-6, newWidth),
+                                    yMax - max(1e-6, newHeight), yMax
+                                ))
                             }
                         }
                         .pointerInput(Unit) {
                             detectTapGestures { position ->
                                 val bounds = latestState.viewport
-                                val x = bounds.xMin +
-                                    position.x.toDouble() / size.width.coerceAtLeast(1) *
-                                    (bounds.xMax - bounds.xMin)
-                                vm.setTrace(x)
+                                val left = 58.dp.toPx()
+                                val right = 16.dp.toPx()
+                                val plotWidth = (size.width - left - right).coerceAtLeast(1f)
+                                if (position.x in left..(size.width - right)) {
+                                    val x = bounds.xMin + (position.x - left).toDouble() / plotWidth *
+                                        (bounds.xMax - bounds.xMin)
+                                    vm.setTrace(x)
+                                }
                             }
                         },
                 )
@@ -154,7 +165,7 @@ fun GraphStudioScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "Drag to pan · Pinch to zoom · Tap to inspect a coordinate",
+                "Drag to pan · Pinch to zoom · Tap to inspect all plotted functions",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

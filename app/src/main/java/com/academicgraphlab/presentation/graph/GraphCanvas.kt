@@ -18,9 +18,13 @@ import com.academicgraphlab.domain.mathematics.ViewportBounds
 import com.academicgraphlab.rendering.graph2d.AxisTicks
 import kotlin.math.abs
 
+private val functionPalette = listOf(
+    Color(0xFF55C8F2), Color(0xFFFFB45B), Color(0xFF78D69A), Color(0xFFE79BEF)
+)
+
 @Composable
 fun GraphCanvas(
-    curve: SampledCurve?,
+    curves: List<SampledCurve?>,
     bounds: ViewportBounds,
     traceX: Double?,
     modifier: Modifier = Modifier,
@@ -63,35 +67,45 @@ fun GraphCanvas(
                 drawLine(axisColor, Offset(left, screenY(0.0)), Offset(right, screenY(0.0)), 1.5f)
             }
 
-            curve?.branches?.forEach { branch ->
-                if (branch.points.size >= 2) {
-                    val path = Path()
-                    branch.points.forEachIndexed { index, point ->
-                        val y = point.y ?: return@forEachIndexed
-                        val xPx = screenX(point.x)
-                        val yPx = screenY(y)
-                        if (index == 0) path.moveTo(xPx, yPx) else path.lineTo(xPx, yPx)
+            curves.forEachIndexed { curveIndex, curve ->
+                val curveColor = functionPalette[curveIndex % functionPalette.size]
+                curve?.branches?.forEach { branch ->
+                    if (branch.points.size >= 2) {
+                        val path = Path()
+                        var started = false
+                        branch.points.forEach { point ->
+                            val y = point.y
+                            if (y == null) {
+                                started = false
+                            } else {
+                                val xPx = screenX(point.x)
+                                val yPx = screenY(y)
+                                if (!started) path.moveTo(xPx, yPx) else path.lineTo(xPx, yPx)
+                                started = true
+                            }
+                        }
+                        drawPath(path, curveColor, style = Stroke(width = 3.dp.toPx()))
                     }
-                    drawPath(path, Color(0xFF55C8F2), style = Stroke(width = 3.dp.toPx()))
                 }
             }
 
             traceX?.let { xValue ->
                 if (xValue in bounds.xMin..bounds.xMax) {
                     val xPx = screenX(xValue)
-                    drawLine(Color(0xFFFFB45B), Offset(xPx, top), Offset(xPx, bottom), 1.5.dp.toPx())
-                    val tracedPoint = curve?.branches
-                        ?.asSequence()
-                        ?.flatMap { it.points.asSequence() }
-                        ?.filter { it.y != null }
-                        ?.minByOrNull { abs(it.x - xValue) }
-                    tracedPoint?.y?.let { yValue ->
-                        if (abs(tracedPoint.x - xValue) <= (bounds.xMax - bounds.xMin) / 48.0) {
-                            drawCircle(
-                                color = Color(0xFFFFD08A),
-                                radius = 5.dp.toPx(),
-                                center = Offset(screenX(tracedPoint.x), screenY(yValue)),
-                            )
+                    drawLine(Color(0xFFFFD08A), Offset(xPx, top), Offset(xPx, bottom), 1.5.dp.toPx())
+                    curves.forEachIndexed { index, curve ->
+                        val point = curve?.branches?.asSequence()
+                            ?.flatMap { it.points.asSequence() }
+                            ?.filter { it.y != null }
+                            ?.minByOrNull { abs(it.x - xValue) }
+                        point?.y?.let { yValue ->
+                            if (abs(point.x - xValue) <= (bounds.xMax - bounds.xMin) / 48.0) {
+                                drawCircle(
+                                    color = functionPalette[index % functionPalette.size],
+                                    radius = 5.dp.toPx(),
+                                    center = Offset(screenX(point.x), screenY(yValue)),
+                                )
+                            }
                         }
                     }
                 }
