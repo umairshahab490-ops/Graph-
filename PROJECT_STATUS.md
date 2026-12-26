@@ -6,29 +6,36 @@ Last checked against GitHub: 2026-12-26.
 |---|---|
 | Repository | umairshahab490-ops/Graph- |
 | Integration branch | main |
-| Last inspected main commit | bd90880166b8760eef6b2e39cb5954fff5e4c1c8 |
+| Latest verified main commit | 9d5efcf1a7ad387936f87bc149ae473cd6d00caa |
 | Active stage | C — 2D Graph Studio |
 | Stage A | Owner accepted for defined foundation scope; CI verified |
-| Stage B | PR #2 merged at bd90880166b8760eef6b2e39cb5954fff5e4c1c8 |
-| Stage C | Initial implementation in progress on feat/stage-c-2d-graph-studio; PR and CI pending |
-| Latest main CI | Run 51908514465 was in progress at last inspection |
+| Stage B | PR #2 merged |
+| Stage C implementation | PR #3 merged; test compilation repair PR #4 merged |
+| Stage C quality pass | In progress on feat/stage-c-graph-quality |
 
-## Implemented on Stage C branch (not yet merged)
-- Adaptive bounded sampler and explicit angle-mode input.
-- Branch-separated curve samples for invalid values and suspicious jumps.
-- Axis tick calculation.
-- Compose Canvas graph with grid, axes, curve paths and trace indicator.
-- Graph Studio screen with expression input, plotting, pan, pinch zoom, reset and trace.
-- Unit tests for reciprocal discontinuity, sine sampling, sampling budget and axis ticks.
-- Navigation from Home into the Graph Studio.
+## Stage C implemented
+- Bounded adaptive function sampling with explicit angle mode.
+- Branch-separated samples for undefined values and suspicious jumps.
+- Axis tick generation.
+- Compose Canvas graph with grid, axes, curve branches and trace indicator.
+- Graph Studio screen with expression input, plotting, radians/degrees, pan, pinch zoom and reset.
+- Unit tests for reciprocal discontinuity, sine sampling, point budget and axis ticks.
+- Navigation from Home into Graph Studio.
+
+## Stage C quality pass (in progress)
+- Improving graph contrast, axis label sizing and coordinate readability.
+- Adding a visible x/y coordinate readout and trace marker.
+- Improving expression input affordance and trace clearing.
+- Making planned Home modules visibly unavailable until implemented.
+- CI and review are pending for this quality pass.
 
 ## Known limitations
-This is an initial graphing increment, not the completed Graph Studio. Multiple simultaneous functions, editable graph lists, parameter sliders, robust coordinate readout, sampler edge-case hardening and device interaction/performance validation remain. No device/emulator or thermal validation is claimed. Stage C is not complete until CI, independent review and owner acceptance.
+Multiple simultaneous functions, editable graph lists, parameter sliders, symbolic analysis and full device interaction/performance validation remain unimplemented. No device/emulator or thermal validation is claimed. Stage C is not complete until quality-pass CI, independent review, owner acceptance and practical device QA.
 
 ## Roadmap
 A — foundation: owner accepted for defined scope
-B — mathematical parser: PR #2 merged; post-merge CI confirmation pending
-C — 2D Graph Studio: implementation PR pending
+B — mathematical parser: merged
+C — 2D Graph Studio: implementation merged; quality and acceptance work in progress
 D — calculus and analysis: planned
 E — scientific calculator: planned
 F — physics mechanics engine: planned
