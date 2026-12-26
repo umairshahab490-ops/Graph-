@@ -15,10 +15,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-data class GraphUiState(
-    val expression: String = "sin(x)",
-    val viewport: ViewportBounds = ViewportBounds(-10.0, 10.0, -5.0, 5.0),
+data class FunctionInput(
+    val id: Int,
+    val expression: String,
     val curve: SampledCurve? = null,
+    val error: String? = null,
+)
+
+data class GraphUiState(
+    val functions: List<FunctionInput> = listOf(FunctionInput(1, "sin(x)")),
+    val nextFunctionId: Int = 2,
+    val viewport: ViewportBounds = ViewportBounds(-10.0, 10.0, -5.0, 5.0),
     val traceX: Double? = null,
     val traceReadout: String? = null,
     val angleMode: AngleMode = AngleMode.RADIANS,
@@ -34,12 +41,29 @@ class GraphStudioViewModel : ViewModel() {
     val state: StateFlow<GraphUiState> = _state.asStateFlow()
     private var plotJob: Job? = null
 
-    init {
-        plot()
+    init { plot() }
+
+    fun setExpression(id: Int, value: String) {
+        _state.value = _state.value.copy(
+            functions = _state.value.functions.map { if (it.id == id) it.copy(expression = value, error = null) else it }
+        )
     }
 
-    fun setExpression(value: String) {
-        _state.value = _state.value.copy(expression = value)
+    fun addFunction() {
+        val current = _state.value
+        if (current.functions.size >= MAX_FUNCTIONS) return
+        _state.value = current.copy(
+            functions = current.functions + FunctionInput(current.nextFunctionId, ""),
+            nextFunctionId = current.nextFunctionId + 1,
+            message = "Add a function expression, then tap Plot.",
+        )
+    }
+
+    fun removeFunction(id: Int) {
+        val current = _state.value
+        if (current.functions.size <= 1) return
+        _state.value = current.copy(functions = current.functions.filterNot { it.id == id })
+        plot()
     }
 
     fun setAngleMode(value: AngleMode) {
@@ -49,31 +73,29 @@ class GraphStudioViewModel : ViewModel() {
 
     fun setTrace(value: Double?) {
         val current = _state.value
-        val readout = value?.let { x ->
-            val y = current.curve?.branches?.firstNotNullOfOrNull { branch ->
+        val readouts = current.functions.mapNotNull { function ->
+            val y = function.curve?.branches?.firstNotNullOfOrNull { branch ->
                 branch.points.zipWithNext().firstNotNullOfOrNull { (left, right) ->
                     val leftY = left.y
                     val rightY = right.y
-                    if (leftY != null && rightY != null && x >= left.x && x <= right.x && right.x > left.x) {
-                        val fraction = (x - left.x) / (right.x - left.x)
+                    if (leftY != null && rightY != null && value != null &&
+                        value >= left.x && value <= right.x && right.x > left.x
+                    ) {
+                        val fraction = (value - left.x) / (right.x - left.x)
                         leftY + fraction * (rightY - leftY)
-                    } else {
-                        null
-                    }
+                    } else null
                 }
             }
-            if (y != null && y.isFinite()) {
-                "x = ${"%.4f".format(Locale.US, x)}    y = ${"%.4f".format(Locale.US, y)}"
-            } else {
-                "x = ${"%.4f".format(Locale.US, x)}    y is undefined here"
-            }
+            if (y != null && y.isFinite()) "${function.expression}: y = ${"%.4f".format(Locale.US, y)}" else null
+        }
+        val readout = value?.let { x ->
+            "x = ${"%.4f".format(Locale.US, x)}  ·  " +
+                (readouts.takeIf { it.isNotEmpty() }?.joinToString("  |  ") ?: "no defined curve value here")
         }
         _state.value = current.copy(traceX = value, traceReadout = readout)
     }
 
-    fun clearTrace() {
-        setTrace(null)
-    }
+    fun clearTrace() = setTrace(null)
 
     fun setViewport(value: ViewportBounds) {
         _state.value = _state.value.copy(viewport = value)
@@ -87,10 +109,7 @@ class GraphStudioViewModel : ViewModel() {
 
     private fun schedulePlot() {
         plotJob?.cancel()
-        plotJob = viewModelScope.launch {
-            delay(120)
-            runPlot()
-        }
+        plotJob = viewModelScope.launch { delay(160); runPlot() }
     }
 
     fun plot() {
@@ -100,39 +119,54 @@ class GraphStudioViewModel : ViewModel() {
 
     private suspend fun runPlot() {
         val snapshot = _state.value
-        if (snapshot.expression.isBlank()) {
-            _state.value = snapshot.copy(curve = null, message = "Enter an expression.", isPlotting = false)
+        if (snapshot.functions.all { it.expression.isBlank() }) {
+            _state.value = snapshot.copy(
+                functions = snapshot.functions.map { it.copy(curve = null, error = null) },
+                message = "Enter at least one function.",
+                isPlotting = false,
+            )
             return
         }
-
-        _state.value = snapshot.copy(isPlotting = true, message = "Plotting…")
-        val result = withContext(Dispatchers.Default) {
-            when (val parsed = parser.parse(snapshot.expression, ExpressionLimits())) {
-                is ParseOutcome.Success -> when (val validation = validator.validate(parsed.ast, setOf("x"))) {
-                    is ValidationOutcome.Valid ->
-                        sampler.sample(parsed.ast, "x", snapshot.viewport, snapshot.angleMode)
-                    is ValidationOutcome.Invalid -> SampledCurve(emptyList(), listOf(validation.reason))
+        _state.value = snapshot.copy(isPlotting = true, message = "Plotting functions…")
+        val results = withContext(Dispatchers.Default) {
+            snapshot.functions.map { function ->
+                if (function.expression.isBlank()) function.copy(curve = null, error = null)
+                else {
+                    when (val parsed = parser.parse(function.expression, ExpressionLimits())) {
+                        is ParseOutcome.Success -> when (val validation = validator.validate(parsed.ast, setOf("x"))) {
+                            is ValidationOutcome.Valid -> function.copy(
+                                curve = sampler.sample(parsed.ast, "x", snapshot.viewport, snapshot.angleMode),
+                                error = null,
+                            )
+                            is ValidationOutcome.Invalid -> function.copy(curve = null, error = validation.reason)
+                        }
+                        is ParseOutcome.InvalidSyntax -> function.copy(
+                            curve = null, error = parsed.message + " (at " + parsed.offset + ")"
+                        )
+                        is ParseOutcome.Rejected -> function.copy(curve = null, error = parsed.reason)
+                    }
                 }
-                is ParseOutcome.InvalidSyntax ->
-                    SampledCurve(emptyList(), listOf(parsed.message + " (at " + parsed.offset + ")"))
-                is ParseOutcome.Rejected -> SampledCurve(emptyList(), listOf(parsed.reason))
             }
         }
 
-        if (snapshot.expression != _state.value.expression ||
-            snapshot.viewport != _state.value.viewport ||
-            snapshot.angleMode != _state.value.angleMode
-        ) {
-            return
-        }
+        if (snapshot.functions.map { it.id to it.expression } != _state.value.functions.map { it.id to it.expression } ||
+            snapshot.viewport != _state.value.viewport || snapshot.angleMode != _state.value.angleMode
+        ) return
 
+        val successful = results.count { it.curve?.branches?.isNotEmpty() == true }
+        val errors = results.count { it.error != null }
         _state.value = _state.value.copy(
-            curve = result,
+            functions = results,
             traceReadout = null,
-            message = result.warnings.firstOrNull()
-                ?: if (result.branches.isEmpty()) "No curve to display."
-                else "Plot ready · ${result.branches.size} branch(es)",
+            message = when {
+                successful > 0 -> "Plotted $successful of ${results.count { it.expression.isNotBlank() }} function(s)" +
+                    if (errors > 0) " · $errors error(s)" else ""
+                errors > 0 -> "Check the function expressions."
+                else -> "No drawable curves in this viewport."
+            },
             isPlotting = false,
         )
     }
+
+    private companion object { const val MAX_FUNCTIONS = 4 }
 }
