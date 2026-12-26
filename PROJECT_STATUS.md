@@ -6,24 +6,25 @@ Last checked against GitHub: 2026-12-26. This file is the first status check for
 |---|---|
 | Repository | `umairshahab490-ops/Graph-` |
 | Integration branch | `main` |
-| Last inspected main commit | `fc504fff738d1713729dd0fe5ea22fbf6f22b8b9` |
-| Active stage | Between A and B |
-| Stage A | Foundation implementation and CI verification complete; owner stage-gate acceptance pending |
-| Stage B | Planned; not started |
-| Current approved implementation task | None |
-| Latest Stage A hardening CI | [Run 51905865092 — success](https://github.com/umairshahab490-ops/Graph-/actions/runs/51905865092) |
-| Next action | Owner reviews collaboration setup, then separately approves Stage B plan |
+| Last inspected main commit | `a35d11578dd5a6bad082b9aa9654eb91e8fbefc3` |
+| Active stage | B — Mathematical Parser |
+| Stage A | Owner accepted for its defined foundation scope; CI verified |
+| Stage B | Initial parser/evaluator implementation prepared on `feat/stage-b-expression-engine`; PR/CI review pending |
+| Current implementation task | B-IMPL |
+| Latest main CI | [Run 51907335939 — success](https://github.com/umairshahab490-ops/Graph-/actions/runs/51907335939) |
 
 ## What exists
 
 Stage A established the Android project skeleton, architecture/engine contracts, core SI quantities and validation, navigation/Home placeholders, documentation, dependency audit and foundation tests.
 
-This is **not** a finished graphing or physics app. Parser, graphing, calculus, calculator, physics simulations, 3D and learning features remain unimplemented. No device/emulator, thermal or runtime validation is claimed.
+Stage B branch adds a lexer/parser, typed AST production, semantic validation, bounded numeric evaluation and expression-engine unit tests. It is not yet merged or CI-verified.
+
+This is **not** a finished graphing or physics app. Adaptive graph sampling/rendering, calculus, scientific calculator UI, physics simulations, 3D and learning features remain unimplemented. No device/emulator, thermal or runtime validation is claimed.
 
 ## Roadmap
 
-A — foundation: implemented; CI verified; owner gate pending  
-B — mathematical parser: planned, not started  
+A — foundation: implemented; CI verified; owner accepted for defined scope  
+B — mathematical parser: implementation branch prepared; review/CI pending  
 C — 2D Graph Studio: planned  
 D — calculus and analysis: planned  
 E — scientific calculator: planned  

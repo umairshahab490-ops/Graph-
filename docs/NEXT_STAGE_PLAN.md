@@ -1,41 +1,44 @@
-# Next Stage Plan — Stage B Mathematical Parser
+# Stage B — Mathematical Parser Implementation Plan
 
-**Planning gate only. Stage B implementation is not authorized by this document.**
+**Owner authorization:** Stage B implementation authorized on 2026-12-26. This branch is the first implementation increment; merge and stage completion remain gated by review, CI, acceptance tests and owner approval.
 
 ## Goal
 
-Implement the safe expression pipeline defined in `MATHEMATICS_ENGINE.md`:
+Implement the safe expression pipeline:
 
 `Lexer → Parser → AST → Semantic Validator → Evaluator`
 
 User-entered text becomes typed AST data and is never executed as code.
 
-## Binding specifications
+## Ratified grammar decisions
 
-`MASTER_SPECIFICATION.md`, `ARCHITECTURE.md`, `MATHEMATICS_ENGINE.md`, `VALIDATION_AND_TESTING.md`, `IMPLEMENTATION_ROADMAP.md` and `DECISION_LOG.md`.
+1. Precedence from low to high: addition/subtraction; multiplication/division; unary sign; exponentiation.
+2. Exponentiation is right-associative: `2^3^2 = 512`.
+3. Unary minus binds less tightly than exponentiation: `-x^2 = -(x^2)`; signed exponents remain valid: `2^-2 = 0.25`.
+4. Implicit multiplication is supported only for number-variable and number-parenthesis forms: `2x`, `2(x+1)`. Function calls must use parentheses; `2sin(x)` is not silently accepted.
+5. Angle mode is explicit evaluator input. A degree symbol may annotate a numeric literal; the selected `AngleMode` controls trigonometric interpretation.
+6. `pi`/`π` and `e` are constants. `ln` is natural logarithm; `log` is base-10 logarithm.
+7. Supported one-argument functions: `sin cos tan asin acos atan sinh cosh tanh exp ln log sqrt abs floor ceil`.
+8. Real-domain violations and division by zero return `Undefined`; missing bindings, unsupported runtime cases or resource exhaustion return `Unresolved`/parse rejection rather than fabricated numbers.
 
-## Proposed breakdown — owner approval required
+## Implementation increment
 
-1. Ratify grammar/precedence with golden tests, including unary minus vs exponentiation and implicit multiplication.
-2. Implement lexer and source-offset-aware token/error reporting.
-3. Implement parser and typed AST nodes.
-4. Implement semantic validation: function names/arity, variable scope and domains.
-5. Implement bounded numeric evaluation using explicit angle mode and existing result-status semantics.
-6. Add golden, domain, safety and resource-limit tests.
-7. Run CI and report exact evidence and limitations.
+- Lexer with source offsets, decimal/scientific numbers, mathematical operator glyphs and superscript exponents.
+- Pratt parser creating the existing typed AST nodes.
+- Semantic validator for function names/arity, variable scope and finite numeric literals.
+- Bounded Double evaluator with operation/time/depth budgets and explicit angle mode.
+- JUnit golden tests for precedence, superscripts, implicit multiplication, functions, domains, syntax offsets and limits.
 
-This is a proposal, not permission to code. Confirm interfaces/file placement against current source. The grammar policies still marked proposed in `MATHEMATICS_ENGINE.md` must be ratified before implementation.
-
-## Existing acceptance examples
+## Acceptance examples
 
 - `2+3×4 = 14`
-- `sin(30°) = 0.5` in explicit degree mode
+- `sin(30°) = 0.5` in degree mode
 - `x²` at `x=3` gives `9`
 - `1/(x−2)` at `x=2` returns `Undefined`
-- Precedence/nesting, unary-minus/power, implicit multiplication, unknown names, function arity, domains, division by zero and resource limits.
+- `2^3^2 = 512`, `-2^2 = -4`, `2^-2 = 0.25`
+- Unknown functions/variables and wrong function arity are rejected.
+- Deep/large expressions and expensive evaluations remain bounded.
 
-See `VALIDATION_AND_TESTING.md` for the complete catalogue.
+## Review and completion gate
 
-## Approval gate
-
-The owner must approve the detailed tasks/criteria, unresolved grammar choices, assignment and branch. Any dependency needs a separate documented justification and approval. Until then B-PLAN remains Backlog and parser/evaluator code must not be changed.
+CI must compile and pass unit tests. Claude should independently review parsing, numeric-domain behavior, precedence, safety limits and tests. Report any tests not run. Device/emulator validation is not required to merge this pure domain-engine increment, but no runtime/device claims may be made. Owner approval is required before merge.

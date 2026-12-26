@@ -4,8 +4,8 @@ Staged plan with gates. A stage is complete only when its acceptance criteria **
 
 | Stage | Focus | Primary deliverable | Status |
 |---|---|---|---|
-| A | Foundation + feasibility audit | Skeleton, docs, dependency audit, interfaces, data plan, tests, clean build | **This commit** |
-| B | Mathematical parser | Lexer, parser, AST, validation, evaluator + golden tests | Pending |
+| A | Foundation + feasibility audit | Skeleton, docs, dependency audit, interfaces, data plan, tests, clean build | **Complete; owner accepted defined scope** |
+| B | Mathematical parser | Lexer, parser, AST, validation, evaluator + golden tests | **Implementation branch in review; not complete** |
 | C | 2D Graph Studio | Adaptive sampler, renderer, viewport gestures, graph UI | Pending |
 | D | Calculus and analysis | Supported derivatives, numerical integration, roots, extrema | Pending |
 | E | Scientific calculator | Polished calculator, history, unit-aware functions | Pending |
@@ -17,23 +17,28 @@ Staged plan with gates. A stage is complete only when its acceptance criteria **
 | K | Integration | Cross-feature workflows, persistence, performance | Pending |
 | L | Release | QA, privacy review, docs, release packaging | Pending |
 
-## Stage A — exact scope (what this commit does)
+## Stage A — completed scope
 
-- Inspect the existing repository (`Graph-` contained only a README; no prior project assumed).
-- Verify toolchain compatibility with an actual clean build (JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, compile/target SDK 35, min SDK 24) — evidence in `docs/STAGE_A_REPORT.md`.
-- Project configuration + logical directory structure per `ARCHITECTURE.md`.
-- Architecture, math-engine, physics-engine, rendering, testing contracts (the 11 source-of-truth docs).
-- Dependency + license audit; unresolved choices registered in `DECISION_LOG.md`.
-- Initial data models and database strategy (`DATABASE_SCHEMA.md`, domain records).
-- Navigation + UI skeleton: Home with five entry points; honest "not implemented yet" placeholders.
-- Unit/integration/UI test infrastructure; unit golden cases for the implemented foundation.
+- Existing repository audit and toolchain compatibility verification.
+- Project configuration and logical package structure.
+- Core SI quantity arithmetic and validation.
+- Result-status and expression-limit contracts.
+- Navigation/Home placeholders and domain/rendering contracts.
+- Dependency audit, tests and clean CI build.
+- Owner accepted this defined foundation scope on 2026-12-26. No device/emulator or thermal validation is claimed.
 
-**Stage A must not implement** graphing, symbolic calculus, 3D rendering or physics simulations. It makes the foundation safe and feasible.
+## Stage B — current implementation increment
 
-## Stage completion report (required every stage)
+See `docs/NEXT_STAGE_PLAN.md` and `MATHEMATICS_ENGINE.md`. The first branch implements the lexer/parser, typed AST production, semantic validator, bounded numeric evaluator and JUnit tests. It remains incomplete until independent review, CI and owner-approved merge.
 
-Changed-file inventory • what was implemented • build result • tests executed and outcomes • screenshots/evidence where useful • known limitations • performance observations • dependency changes • next proposed stage. No unrelated changes, no silent scope expansion.
+## Explicitly out of scope for this increment
 
-## Next proposed stage
+Adaptive graph sampling/rendering, calculus, symbolic algebra, scientific calculator UI, physics simulations, 3D, learning content, persistence integration and release packaging remain in later stages.
 
-**Stage B — mathematical parser**: implement lexer/parser/AST/validator/evaluator against `MATHEMATICS_ENGINE.md`, with the golden cases (`2+3×4=14`, `sin(30°)=0.5`, `x²@3=9`, `1/(x−2)@2=Undefined`, precedence/unary-minus/implicit-multiplication policy, resource limits). Requires an approved plan before implementation.
+## Hard gates
+
+- Never execute user expression text as code.
+- Never label approximate/unresolved results as exact.
+- No expensive computation on the main thread.
+- No dependency added without documented need and approval.
+- No stage complete without its acceptance evidence and owner approval.
